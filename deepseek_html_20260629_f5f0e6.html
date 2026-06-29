@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản trị · Trạm Tri Thức</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, sans-serif; background: #f0f2f8; color: #0b1120; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { font-size: 28px; font-weight: 900; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+        .card { background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.08); margin-bottom: 24px; }
+        .card h2 { font-size: 20px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 14px; color: #475569; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 14px; border-radius: 16px; border: 1px solid #e2e8f0; font-size: 14px; font-family: inherit; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 40px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.3s; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-success { background: #22c55e; color: #fff; }
+        .btn-success:hover { background: #16a34a; }
+        .btn-outline { background: transparent; border: 1px solid #e2e8f0; }
+        .btn-outline:hover { background: #f1f5f9; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        .table th { text-align: left; padding: 10px 8px; border-bottom: 2px solid #e2e8f0; font-weight: 700; font-size: 13px; color: #475569; }
+        .table td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; font-size: 14px; vertical-align: middle; }
+        .table td .actions { display: flex; gap: 6px; }
+        .table td .actions button { padding: 4px 12px; border-radius: 30px; border: none; font-weight: 600; font-size: 12px; cursor: pointer; }
+        .badge { display: inline-block; padding: 2px 12px; border-radius: 40px; font-size: 12px; font-weight: 700; background: #e2e8f0; }
+        .login-box { max-width: 400px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 32px; box-shadow: 0 12px 40px rgba(0,0,0,0.06); }
+        .login-box h2 { text-align: center; margin-bottom: 24px; }
+        .login-box .form-group { margin-bottom: 16px; }
+        .login-box .btn { width: 100%; }
+        .error { color: #ef4444; font-size: 14px; margin-top: 8px; display: none; }
+        .admin-only { display: none; }
+        .cover-preview { max-width: 80px; max-height: 100px; border-radius: 12px; object-fit: cover; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    </style>
+</head>
+<body>
+    <div id="loginSection" class="login-box">
+        <h2><i class="fas fa-lock"></i> Đăng nhập quản trị</h2>
+        <div class="form-group">
+            <label>Tên đăng nhập</label>
+            <input type="text" id="adminUsername" value="admin" />
+        </div>
+        <div class="form-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="adminPassword" value="123456" />
+        </div>
+        <button class="btn btn-primary" onclick="adminLogin()">Đăng nhập</button>
+        <div id="adminLoginError" class="error">Sai tên đăng nhập hoặc mật khẩu.</div>
+    </div>
+
+    <div id="adminSection" class="container admin-only">
+        <div class="flex-between">
+            <h1><i class="fas fa-crown" style="color:#f59e0b;"></i> Trạm Tri Thức · Quản trị</h1>
+            <button class="btn btn-outline" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+        </div>
+
+        <!-- Quản lý sách -->
+        <div class="card">
+            <h2><i class="fas fa-book"></i> Quản lý sách</h2>
+            <form id="bookForm" onsubmit="saveBook(event)">
+                <input type="hidden" id="bookId" />
+                <div class="form-group"><label>Ngày (số)</label><input type="number" id="bookDate" placeholder="Ví dụ: 1,2,3..." required /></div>
+                <div class="form-group"><label>Tiêu đề</label><input type="text" id="bookTitle" placeholder="Tên sách" required /></div>
+                <div class="form-group"><label>Tác giả</label><input type="text" id="bookAuthor" placeholder="Tác giả" required /></div>
+                <div class="form-group"><label>Nội dung</label><textarea id="bookContent" placeholder="Nội dung chính" rows="4" required></textarea></div>
+                <div class="form-group"><label>Bài học</label><input type="text" id="bookLesson" placeholder="Bài học rút ra" /></div>
+                <div class="form-group"><label>Ứng dụng</label><input type="text" id="bookApplication" placeholder="Ứng dụng thực tế" /></div>
+                <div class="form-group"><label>Ảnh bìa (URL)</label><input type="text" id="bookCover" placeholder="https://..." oninput="previewCover(this.value)" /></div>
+                <div class="form-group"><img id="coverPreview" class="cover-preview" src="" alt="Preview" style="display:none;" /></div>
+                <div class="form-group"><label>Audio URL (tùy chọn)</label><input type="text" id="bookAudio" placeholder="https://..." /></div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Lưu sách</button>
+                    <button type="reset" class="btn btn-outline" onclick="resetBookForm()">Hủy</button>
+                </div>
+            </form>
+            <div style="margin-top:20px; overflow-x:auto;">
+                <table class="table" id="bookTable">
+                    <thead><tr><th>Ngày</th><th>Tiêu đề</th><th>Tác giả</th><th>Thao tác</th></tr></thead>
+                    <tbody id="bookTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quản lý tin tức -->
+        <div class="card">
+            <h2><i class="fas fa-bullhorn"></i> Quản lý tin thư viện</h2>
+            <form id="newsForm" onsubmit="saveNews(event)">
+                <input type="hidden" id="newsId" />
+                <div class="form-group"><label>Icon (emoji)</label><input type="text" id="newsIcon" placeholder="📚" value="📚" /></div>
+                <div class="form-group"><label>Tiêu đề</label><input type="text" id="newsTitle" placeholder="Tiêu đề tin" required /></div>
+                <div class="form-group"><label>Mô tả</label><input type="text" id="newsDesc" placeholder="Mô tả ngắn" required /></div>
+                <div class="form-group"><label>Ngày</label><input type="text" id="newsDate" placeholder="VD: Hôm nay, 10/12/2025" /></div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Lưu tin</button>
+                    <button type="reset" class="btn btn-outline" onclick="resetNewsForm()">Hủy</button>
+                </div>
+            </form>
+            <div style="margin-top:20px;">
+                <table class="table" id="newsTable">
+                    <thead><tr><th>Icon</th><th>Tiêu đề</th><th>Ngày</th><th>Thao tác</th></tr></thead>
+                    <tbody id="newsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CẤU HÌNH =====
+        const ADMIN_USER = 'admin';
+        const ADMIN_PASS = '123456';
+        const BOOKS_KEY = 'tramtritue_books';
+        const NEWS_KEY = 'tramtritue_news';
+
+        // ===== AUTH =====
+        function adminLogin() {
+            const user = document.getElementById('adminUsername').value.trim();
+            const pass = document.getElementById('adminPassword').value.trim();
+            if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                localStorage.setItem('admin_logged', '1');
+                document.getElementById('loginSection').style.display = 'none';
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+                loadData();
+            } else {
+                document.getElementById('adminLoginError').style.display = 'block';
+            }
+        }
+        function adminLogout() {
+            localStorage.removeItem('admin_logged');
+            location.reload();
+        }
+        // Tự động đăng nhập nếu đã login
+        if (localStorage.getItem('admin_logged') === '1') {
+            document.getElementById('loginSection').style.display = 'none';
+            document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+            loadData();
+        }
+
+        // ===== DATA =====
+        function getBooks() { return JSON.parse(localStorage.getItem(BOOKS_KEY)) || []; }
+        function saveBooks(b) { localStorage.setItem(BOOKS_KEY, JSON.stringify(b)); }
+        function getNews() { return JSON.parse(localStorage.getItem(NEWS_KEY)) || []; }
+        function saveNewsList(n) { localStorage.setItem(NEWS_KEY, JSON.stringify(n)); }
+
+        function loadData() {
+            renderBooks();
+            renderNews();
+        }
+
+        // ===== BOOKS =====
+        function renderBooks() {
+            const books = getBooks();
+            const tbody = document.getElementById('bookTableBody');
+            if (books.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">Chưa có sách nào.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = books.map(b => `
+                <tr>
+                    <td>${b.date || ''}</td>
+                    <td><strong>${b.title}</strong></td>
+                    <td>${b.author}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-primary" onclick="editBook(${b.id})"><i class="fas fa-pencil"></i> Sửa</button>
+                            <button class="btn btn-danger" onclick="deleteBook(${b.id})"><i class="fas fa-trash-can"></i> Xóa</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function saveBook(e) {
+            e.preventDefault();
+            const id = document.getElementById('bookId').value;
+            const date = parseInt(document.getElementById('bookDate').value);
+            const title = document.getElementById('bookTitle').value.trim();
+            const author = document.getElementById('bookAuthor').value.trim();
+            const content = document.getElementById('bookContent').value.trim();
+            const lesson = document.getElementById('bookLesson').value.trim();
+            const application = document.getElementById('bookApplication').value.trim();
+            const cover = document.getElementById('bookCover').value.trim();
+            const audioUrl = document.getElementById('bookAudio').value.trim();
+
+            if (!title || !author || !content) { alert('Vui lòng nhập đầy đủ tiêu đề, tác giả và nội dung.'); return; }
+
+            let books = getBooks();
+            if (id) {
+                // Sửa
+                const idx = books.findIndex(b => b.id == id);
+                if (idx !== -1) {
+                    books[idx] = { ...books[idx], date, title, author, content, lesson, application, cover, audioUrl };
+                }
+            } else {
+                // Thêm mới
+                const newId = Date.now();
+                books.push({ id: newId, date, title, author, content, lesson, application, cover, audioUrl });
+            }
+            saveBooks(books);
+            resetBookForm();
+            renderBooks();
+            alert('✅ Đã lưu sách!');
+        }
+
+        function editBook(id) {
+            const books = getBooks();
+            const b = books.find(b => b.id === id);
+            if (!b) return;
+            document.getElementById('bookId').value = b.id;
+            document.getElementById('bookDate').value = b.date || '';
+            document.getElementById('bookTitle').value = b.title;
+            document.getElementById('bookAuthor').value = b.author;
+            document.getElementById('bookContent').value = b.content;
+            document.getElementById('bookLesson').value = b.lesson || '';
+            document.getElementById('bookApplication').value = b.application || '';
+            document.getElementById('bookCover').value = b.cover || '';
+            document.getElementById('bookAudio').value = b.audioUrl || '';
+            previewCover(b.cover);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteBook(id) {
+            if (!confirm('Bạn có chắc muốn xóa sách này?')) return;
+            let books = getBooks();
+            books = books.filter(b => b.id !== id);
+            saveBooks(books);
+            renderBooks();
+            alert('Đã xóa.');
+        }
+
+        function resetBookForm() {
+            document.getElementById('bookId').value = '';
+            document.getElementById('bookDate').value = '';
+            document.getElementById('bookTitle').value = '';
+            document.getElementById('bookAuthor').value = '';
+            document.getElementById('bookContent').value = '';
+            document.getElementById('bookLesson').value = '';
+            document.getElementById('bookApplication').value = '';
+            document.getElementById('bookCover').value = '';
+            document.getElementById('bookAudio').value = '';
+            document.getElementById('coverPreview').style.display = 'none';
+        }
+
+        function previewCover(url) {
+            const img = document.getElementById('coverPreview');
+            if (url) {
+                img.src = url;
+                img.style.display = 'block';
+                img.onerror = () => img.style.display = 'none';
+            } else {
+                img.style.display = 'none';
+            }
+        }
+
+        // ===== NEWS =====
+        function renderNews() {
+            const news = getNews();
+            const tbody = document.getElementById('newsTableBody');
+            if (news.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">Chưa có tin nào.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = news.map(n => `
+                <tr>
+                    <td style="font-size:28px;">${n.icon || '📰'}</td>
+                    <td><strong>${n.title}</strong></td>
+                    <td>${n.date || ''}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-primary" onclick="editNews(${n.id})"><i class="fas fa-pencil"></i> Sửa</button>
+                            <button class="btn btn-danger" onclick="deleteNews(${n.id})"><i class="fas fa-trash-can"></i> Xóa</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function saveNews(e) {
+            e.preventDefault();
+            const id = document.getElementById('newsId').value;
+            const icon = document.getElementById('newsIcon').value.trim() || '📰';
+            const title = document.getElementById('newsTitle').value.trim();
+            const desc = document.getElementById('newsDesc').value.trim();
+            const date = document.getElementById('newsDate').value.trim() || new Date().toLocaleDateString('vi-VN');
+
+            if (!title || !desc) { alert('Vui lòng nhập tiêu đề và mô tả.'); return; }
+
+            let news = getNews();
+            if (id) {
+                const idx = news.findIndex(n => n.id == id);
+                if (idx !== -1) {
+                    news[idx] = { ...news[idx], icon, title, desc, date };
+                }
+            } else {
+                news.push({ id: Date.now(), icon, title, desc, date });
+            }
+            saveNewsList(news);
+            resetNewsForm();
+            renderNews();
+            alert('✅ Đã lưu tin!');
+        }
+
+        function editNews(id) {
+            const news = getNews();
+            const n = news.find(n => n.id === id);
+            if (!n) return;
+            document.getElementById('newsId').value = n.id;
+            document.getElementById('newsIcon').value = n.icon || '📰';
+            document.getElementById('newsTitle').value = n.title;
+            document.getElementById('newsDesc').value = n.desc;
+            document.getElementById('newsDate').value = n.date || '';
+            window.scrollTo({ top: document.querySelector('.card:last-child').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        function deleteNews(id) {
+            if (!confirm('Bạn có chắc muốn xóa tin này?')) return;
+            let news = getNews();
+            news = news.filter(n => n.id !== id);
+            saveNewsList(news);
+            renderNews();
+            alert('Đã xóa.');
+        }
+
+        function resetNewsForm() {
+            document.getElementById('newsId').value = '';
+            document.getElementById('newsIcon').value = '📚';
+            document.getElementById('newsTitle').value = '';
+            document.getElementById('newsDesc').value = '';
+            document.getElementById('newsDate').value = '';
+        }
+    </script>
+</body>
+</html>
